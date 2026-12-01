@@ -171,6 +171,14 @@
     </div>
     <p id="timerStatus" class="timer-status" role="status">尚未開始</p>
   </section>
+  <details class="panel">
+        <summary>從 Google 表單回覆選擇抽籤名單</summary>
+        <label for="responseIds">貼上回覆試算表的學號欄</label>
+        <textarea id="responseIds" rows="4" placeholder="從回覆試算表複製整欄學號，再貼到這裡"></textarea>
+        <p class="help">只納入比對成功的學生。可重新貼上更新，固定 S 編號會保留。</p>
+        <button id="applyResponseIds" type="button">比對並更新抽籤名單</button>
+        <p id="responseStatus" role="status"></p>
+  </details>
   <details id="setup" open>
     <summary>名單與研究編碼</summary>
     <button id="lookupOpen" type="button">顯示研究編號</button>
@@ -602,6 +610,28 @@ byId('lookupOpen').addEventListener('click', () => {
   byId('lookup').showModal();
 });
 byId('lookupClose').addEventListener('click', () => byId('lookup').close());
+
+byId('applyResponseIds').addEventListener('click', () => {
+  const status = byId('responseStatus');
+  if (groups.length) {
+    status.textContent = '本次已完成抽籤。要用新名單抽籤，請重新開啟工具。';
+    return;
+  }
+
+  const submitted = new Set(normalize(byId('responseIds').value).split(/[\s,，;；]+/)
+    .filter(value => /^[a-z]*\d{4,}$/.test(value)));
+  const matches = students.filter(student => submitted.has(normalize(student.label)));
+  if (!matches.length) {
+    status.textContent = '沒有比對到學號。請確認貼的是回覆試算表的學號欄。抽籤名單未更動。';
+    return;
+  }
+
+  const matchingStudents = new Set(matches);
+  students.forEach(student => { student.excluded = !matchingStudents.has(student); });
+  status.textContent = `納入 ${matches.length} 人，未納入 ${students.length - matches.length} 人，有 ${submitted.size - matches.length} 筆學號不在班級名單中。`
+    + (matches.length < 18 ? '抽成六組至少需要 18 人。' : '');
+  renderRoster();
+});
 
 byId('add').addEventListener('click', addStudents);
 byId('draw').addEventListener('click', drawGroups);
