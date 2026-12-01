@@ -176,12 +176,12 @@
     <button id="lookupOpen" type="button">顯示研究編號</button>
     <div class="setup">
     <div class="panel">
-      <label for="entries">學生學號名單</label>
-      <textarea id="entries" rows="5" placeholder="貼上完整學號名單，例如從試算表複製一欄"></textarea>
-      <p class="help">學號由小到大排序。缺席或不入組時按「不納入」，原編號會保留。</p>
-      <p class="help">已有固定研究編號時，也可直接輸入 S 編號或區間，例如 S01-S46。</p>
+      <label for="entries">固定研究編號對照表</label>
+      <textarea id="entries" rows="5" placeholder="從試算表複製「研究編號」和「完整學號」兩欄"></textarea>
+      <p class="help">每行貼一組固定配對，例如 S01 + Tab + 完整學號。先從原始對照表匯入全班，再投影「顯示研究編號」。缺席者按「不納入」，原編號會保留。</p>
+      <p class="help">只抽籤時，可直接輸入 S 編號或區間，例如 S01-S46。</p>
       <div class="actions">
-        <button id="add" type="button">建立編碼名單</button>
+        <button id="add" type="button">載入固定編碼</button>
         <button id="draw" class="primary" type="button" disabled>抽籤分成六組</button>
       </div>
     </div>
@@ -240,7 +240,6 @@ const topics = {
 const sessions = [['T2', 'T1', 'T5'], ['T3', 'T8', 'T7']];
 const scaffoldVersions = [['B', 'B', 'A'], ['A', 'A', 'B']];
 const maxStudents = 46;
-const studentIdOrder = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
 const byId = id => document.getElementById(id);
 const students = [];
 let groups = [];
@@ -292,48 +291,48 @@ function renderRoster() {
 
 function addStudents() {
   if (groups.length || students.some(student => student.label)) return;
-  const labels = byId('entries').value.split(/[\r\n\t,，;；]+/).flatMap(value => {
-    const label = value.trim();
-    const words = label.split(/\s+/);
-    return words.every(word => /^[a-z]*\d+$/i.test(normalize(word))) ? words : [label];
-  }).filter(Boolean);
-  const used = new Set(students.map(student => student.code));
-  const seen = new Set(students.filter(student => student.label).map(student => normalize(student.label)));
-  const additions = [];
-  const manual = [];
-  for (const label of labels) {
-    const key = normalize(label);
-    const range = key.match(/^s(\d{1,2})(?:\s*[-–—~～]\s*s?(\d{1,2}))?$/);
-    if (range) {
-      const start = Number(range[1]);
-      const end = Number(range[2] ?? range[1]);
-      if (start < 1 || end > maxStudents || end < start) {
-        byId('message').textContent = '請輸入 S01 至 S46 之間的編號，區間須由小到大。';
-        return;
+  const input = byId('entries').value.trim();
+  const pending = new Map(students.map(student => [student.code, student]));
+  const ids = new Map();
+  const lines = input.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+  const invalid = message => { byId('message').textContent = message; };
+
+  for (const line of lines) {
+    if (/^(?:研究編號|學號)\s+(?:研究編號|完整學號|學號)$/.test(line)) continue;
+    const pair = normalize(line).match(/^(s\d{2})\s+([a-z]*\d{4,})$|^([a-z]*\d{4,})\s+(s\d{2})$/);
+    if (pair) {
+      const code = (pair[1] ?? pair[4]).toUpperCase();
+      const label = (pair[2] ?? pair[3]).toUpperCase();
+      const number = Number(code.slice(1));
+      if (number < 1 || number > maxStudents) return invalid('研究編號須在 S01 至 S46 之間。');
+      if ((pending.get(code)?.label && pending.get(code).label !== label) ||
+          (ids.has(label) && ids.get(label) !== code)) {
+        return invalid('對照表有重複配對：每個學號和每個研究編號只能對應一次。請修正後重新載入。');
       }
-      for (let number = start; number <= end; number++) {
+      pending.set(code, { ...pending.get(code), code, label });
+      ids.set(label, code);
+      continue;
+    }
+    const codes = line.split(/[\s,，;；]+/);
+    for (const entry of codes) {
+      const range = normalize(entry).match(/^s(\d{1,2})(?:[-–—~～]s?(\d{1,2}))?$/);
+      if (!range) return invalid('請貼兩欄固定對照表（研究編號與完整學號），或輸入 S 編號。單貼學號不會產生新編號。');
+      const first = Number(range[1]);
+      const last = Number(range[2] ?? range[1]);
+      if (first < 1 || last > maxStudents || last < first) return invalid('請輸入 S01 至 S46 之間的編號，區間須由小到大。');
+      for (let number = first; number <= last; number++) {
         const code = formatCode(number);
-        if (!used.has(code)) additions.push({ label: '', code });
-        used.add(code);
+        if (!pending.has(code)) pending.set(code, { code, label: '' });
       }
-    } else if (!seen.has(key)) {
-      manual.push(label);
-      seen.add(key);
     }
   }
-  if (manual.length && used.size) {
-    byId('message').textContent = '請將完整學號名單從空白頁一次貼上，或只輸入已有的 S 編號。';
-    return;
+
+  if (!lines.length || (!ids.size && pending.size === students.length)) return invalid('沒有新增固定配對或研究編號。');
+  if (ids.size && Array.from(pending.values()).some(student => !student.label)) {
+    return invalid('載入固定對照表時，每個研究編號都需要對應的完整學號。請貼上完整的兩欄對照。');
   }
-  if (manual.length > maxStudents) {
-    byId('message').textContent = '名單最多 46 人，請檢查貼上的學號。';
-    return;
-  }
-  manual.sort((a, b) => studentIdOrder.compare(normalize(a), normalize(b)) || normalize(a).localeCompare(normalize(b)));
-  manual.forEach((label, index) => additions.push({ label, code: formatCode(index + 1) }));
-  students.push(...additions);
-  students.sort((a, b) => a.code.localeCompare(b.code));
-  byId('message').textContent = additions.length ? `已加入 ${additions.length} 人。${manual.length && labels.length > manual.length ? '重複的學號只保留一次。' : ''}` : '沒有新增編號，請檢查是否已在名單內。';
+  students.splice(0, students.length, ...Array.from(pending.values()).sort((a, b) => a.code.localeCompare(b.code)));
+  byId('message').textContent = ids.size ? `已載入 ${ids.size} 筆固定配對。` : `已載入 ${students.length} 個研究編號。`;
   byId('entries').value = '';
   renderRoster();
 }
