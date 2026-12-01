@@ -83,6 +83,7 @@
   .timer-section h2 { font-size: clamp(1.3rem, 2.7vw, 1.9rem); margin: 0 0 4px; }
   .timer-subtitle { color: #c1d5cd; margin: 0 0 15px; font-size: .94rem; }
   .timer-presets { display: flex; gap: 9px; flex-wrap: wrap; margin: 14px 0; }
+  fieldset.timer-presets { min-width: 0; padding: 10px; border: 1px solid #6c9990; border-radius: 9px; }
   .timer-section button, .timer-overlay button { border: 1px solid #6c9990; background: #24433f; color: white; }
   .timer-section button:hover, .timer-overlay button:hover { background: #34625a; }
   .timer-section button.primary, .timer-overlay button.primary { background: #c8e9ce; border-color: #c8e9ce; color: #102d25; font-weight: 800; }
@@ -133,10 +134,20 @@
     <div class="timer-presets" aria-label="活動時間預設">
       <button type="button" data-timer-minutes="5" data-timer-name="個人初始思考">個人思考 · 5 分</button>
       <button type="button" data-timer-minutes="30" data-timer-name="ChatGPT 小組準備">小組準備 · 30 分</button>
-      <button type="button" data-timer-minutes="12" data-timer-name="正式辯論">正式辯論 · 12 分</button>
       <button type="button" data-timer-minutes="2" data-timer-name="換場">換場 · 2 分</button>
       <button type="button" data-timer-minutes="10" data-timer-name="無 AI 遷移任務">遷移任務 · 10 分</button>
     </div>
+    <fieldset class="timer-presets" aria-label="正式辯論八階段">
+      <legend>正式辯論｜每段獨立計時</legend>
+      <button type="button" data-timer-minutes="2" data-timer-name="正方一辯｜立論">正方一辯｜立論 · 2:00</button>
+      <button type="button" data-timer-minutes="1" data-timer-name="反方二辯｜質詢">反方二辯｜質詢 · 1:00</button>
+      <button type="button" data-timer-minutes="2" data-timer-name="反方一辯｜立論">反方一辯｜立論 · 2:00</button>
+      <button type="button" data-timer-minutes="1" data-timer-name="正方二辯｜質詢">正方二辯｜質詢 · 1:00</button>
+      <button type="button" data-timer-minutes="1.5" data-timer-name="正方二辯｜申論／反駁">正方二辯｜申論／反駁 · 1:30</button>
+      <button type="button" data-timer-minutes="1.5" data-timer-name="反方二辯｜申論／反駁">反方二辯｜申論／反駁 · 1:30</button>
+      <button type="button" data-timer-minutes="1.5" data-timer-name="正方三辯｜結辯">正方三辯｜結辯 · 1:30</button>
+      <button type="button" data-timer-minutes="1.5" data-timer-name="反方三辯｜結辯">反方三辯｜結辯 · 1:30</button>
+    </fieldset>
     <div class="timer-layout">
       <div>
         <div id="timerStage" class="timer-stage">個人初始思考</div>
