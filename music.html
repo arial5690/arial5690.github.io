@@ -1,0 +1,65 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SHEET MUSIC — Erioエリオ</title><meta name="description" content="erio.drums 爵士鼓譜：Instagram、Portaly、MyMusic5 與鼓譜搜尋。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Noto+Sans+TC:wght@400;700&family=Zen+Kaku+Gothic+New:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#191919;--paper:#f2efe7;--coral:#f86a5e;--navy:#0d2042}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:'Noto Sans TC',sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 22px 70px}
+a{color:inherit}.back{font:12px monospace;letter-spacing:1px;text-decoration:none}
+h1{font-family:'Barlow Condensed',Impact,sans-serif;font-size:clamp(54px,10vw,104px);line-height:.95;margin:26px 0 8px;letter-spacing:-1px}
+.sub{opacity:.7;letter-spacing:2px;font-size:13px;margin:0 0 34px}
+.entries{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--ink);border-left:1px solid var(--ink)}
+.entry{border-right:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:28px 20px;text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;transition:background .25s}
+.entry:hover{background:#e5e1d6}.entry .ic{font-size:40px;line-height:1;height:48px;display:flex;align-items:center}
+.entry b{font-family:'Barlow Condensed',Impact,sans-serif;font-size:28px;letter-spacing:1px}
+.entry span{font-size:12px;opacity:.65;letter-spacing:1px}
+h2{font-family:'Barlow Condensed',Impact,sans-serif;font-size:44px;margin:52px 0 6px}
+.searchbar{display:flex;gap:10px;margin:16px 0 8px}
+.searchbar input{flex:1;padding:14px 16px;font-size:16px;border:1px solid var(--ink);background:#fff;font-family:inherit}
+.count{font:12px monospace;letter-spacing:1px;opacity:.6;margin:8px 0 14px}
+.list{border-top:1px solid var(--ink)}
+.song{display:flex;justify-content:space-between;gap:14px;align-items:center;padding:15px 6px;border-bottom:1px solid #c9c3b4;text-decoration:none}
+.song:hover{background:#e5e1d6}.song .no{font:12px monospace;opacity:.55}
+.song .t{font-weight:700}.song .a{font-size:13px;opacity:.65}
+.song .meta{font-size:13px;white-space:nowrap}.empty{padding:30px 6px;opacity:.6}
+@media(max-width:640px){.entries{grid-template-columns:1fr}.song .meta{display:none}}
+</style></head><body><div class="wrap">
+<a class="back" href="index.html">← BACK / 回首頁</a>
+<h1>SHEET MUSIC</h1><p class="sub">音樂與樂譜作品 — erio.drums 爵士鼓譜</p>
+<div class="entries">
+<a class="entry" href="https://www.instagram.com/erio.drums/" target="_blank" rel="noopener noreferrer"><div class="ic">◎</div><b>INSTAGRAM</b><span>@erio.drums・私訊購買</span></a>
+<a class="entry" href="https://portaly.cc/Arial.Drums.Sung17" target="_blank" rel="noopener noreferrer"><div class="ic">▦</div><b>PORTALY</b><span>台灣・直接下載</span></a>
+<a class="entry" href="https://www.mymusic5.com/erio-drums" target="_blank" rel="noopener noreferrer"><div class="ic">♫</div><b>MYMUSIC5</b><span>海外・USD</span></a>
+</div>
+<h2>DRUM SCORE SEARCH</h2><p class="sub" style="margin-bottom:0">鼓譜搜尋 — 輸入歌名／歌手／編號，點進去看 IG 貼文</p>
+<div class="searchbar"><input id="q" type="search" placeholder="搜尋歌名、歌手或編號…"></div>
+<div class="count" id="count"></div><div class="list" id="list"></div>
+</div><script>
+const SONGS=[
+["001","星街すいせい","だって僕は",3,150,"DhG0I8PE6vu","suisei"],
+["002","HACHI","光の向こうへ",2,150,"DhG0U18kyNw",""],
+["003","LiSA","明け星",2,150,"DhG0gEWk-Ap","鬼滅"],
+["004","LiSA","炎",1,120,"DhG0seHE5dy","鬼滅"],
+["005","ヨルシカ","花に亡霊",2,150,"DhG1GGKk6vq","yorushika"],
+["006","tuki.","晩餐歌",2,150,"DhG1T-nk2rL","晚餐歌"],
+["007","LiSA","残酷な夜に輝け",3,150,"DhG1qxok7gB","鬼滅"],
+["008","ヨルシカ","晴る",3,150,"DhG15BWE4OI","yorushika"],
+["009","Ado","新時代",2,150,"DhG2IG8E-5g","one piece"],
+["010","神聖かまってちゃん","僕の戦争",2,150,"DhG3FSHE_el","進擊的巨人"],
+["011","中川奈美","竈門炭治郎のうた",1,120,"DhG4Ev4k3Nh","鬼滅"],
+["012","Ado","ギラギラ",2,150,"DhIZFRtmLw7",""],
+["013","ツユ","くらべられっ子",2,120,"DhIaH6jmJIE","tsuyu"],
+["014","ヨルシカ","ただ君に晴れ",2,150,"DhIc4AdGJuS","yorushika"],
+["015","Ado","うっせぇわ",2,150,"DhI-gk1E-eN","usseewa"],
+["016","ヨルシカ","だから僕は音楽をやめた",3,150,"DhJGg0Zk9hb","yorushika"],
+["017","星街すいせい（Cover）","Cry Baby",2,150,"DhJRKueE3kA","suisei Official髭男dism"]
+];
+const list=document.getElementById('list'),count=document.getElementById('count'),q=document.getElementById('q');
+function render(){
+ const k=q.value.trim().toLowerCase();
+ const rows=SONGS.filter(s=>!k||s.join(' ').toLowerCase().includes(k));
+ count.textContent=rows.length+' / '+SONGS.length+' 首';
+ list.innerHTML=rows.length?rows.map(s=>`<a class="song" href="https://www.instagram.com/p/${s[5]}/" target="_blank" rel="noopener noreferrer"><div><span class="no">#${s[0]}</span> <span class="t">〈${s[2]}〉</span><div class="a">${s[1]}</div></div><div class="meta">${s[3]} 頁・NT$${s[4]} ↗</div></a>`).join(''):'<div class="empty">找不到，換個關鍵字試試，或私訊許願。</div>';
+}
+q.addEventListener('input',render);render();
+</script></body></html>
