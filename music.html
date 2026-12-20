@@ -60,9 +60,10 @@ const SONGS=[
 ["014","ヨルシカ","ただ君に晴れ",2,150,"DhIc4AdGJuS","yorushika"],
 ["015","Ado","うっせぇわ",2,150,"DhI-gk1E-eN","usseewa"],
 ["016","ヨルシカ","だから僕は音楽をやめた",3,150,"DhJGg0Zk9hb","yorushika"],
-["017","星街すいせい（Cover）","Cry Baby",2,150,"DhJRKueE3kA","suisei Official髭男dism"]
+["017","星街すいせい（Cover）","Cry Baby",2,150,"DhJRKueE3kA","suisei Official髭男dism"],
+["018","majiko","心做し",2,150,"DhLhsyMGMOI","kokoronashi 蝶々P GUMI"]
 ];
-const FEATURED='017';
+const FEATURED='018';
 const f=SONGS.find(s=>s[0]===FEATURED)||SONGS[SONGS.length-1];
 document.getElementById('featured').innerHTML=`<a class="song" href="https://www.instagram.com/p/${f[5]}/" target="_blank" rel="noopener noreferrer"><div><span class="no">#${f[0]}</span> <span class="t">〈${f[2]}〉</span><div class="a">${f[1]}</div></div><div class="meta">${f[3]} 頁・NT$${f[4]} ↗</div></a>`;
 const list=document.getElementById('list'),count=document.getElementById('count'),q=document.getElementById('q');
